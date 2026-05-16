@@ -1,0 +1,37 @@
+[
+  {
+    "id": "region",
+    "name": "Тошкент",
+    "order": 1
+  },
+  {
+    "id": "region",
+    "name": "Тошкент- Сирдарьё",
+    "order": 2
+  },
+  {
+    "id": "region",
+    "name": "Хоразм -Нукус",
+    "order": 3
+  },
+  {
+    "id": "region",
+    "name": "Самарканд-Жиззах",
+    "order": 4
+  },
+  {
+    "id": "region",
+    "name": "Бухоро-Навои",
+    "order": 5
+  },
+  {
+    "id": "region",
+    "name": "Воха",
+    "order": 6
+  },
+  {
+    "id": "region",
+    "name": "Водий",
+    "order": 7
+  }
+]

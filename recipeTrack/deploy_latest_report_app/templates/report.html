@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ежедневный отчет RecipeTrack</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <main class="page">
+        <header class="topbar">
+            <div>
+                <h1>Ежедневный отчет RecipeTrack</h1>
+                <p class="subtitle">Дата отчета: {{ report.selected_date.strftime("%d.%m.%Y") }}</p>
+            </div>
+            <form class="toolbar" method="get" action="{{ url_for('report') }}">
+                <label>
+                    Выберите день
+                    <input type="date" name="date" value="{{ report.selected_date.isoformat() }}">
+                </label>
+                <button class="button" type="submit">Сформировать выбранный день</button>
+                <a class="button secondary" href="{{ url_for('today_report') }}">Обновить за сегодня</a>
+                <a class="button secondary" href="{{ url_for('download', date=report.selected_date.isoformat()) }}">Скачать Excel</a>
+                <a class="button secondary" href="{{ url_for('edit_settings', date=report.selected_date.isoformat()) }}">Изменить имена/план</a>
+            </form>
+        </header>
+
+        {% if saved %}
+        <div class="notice">Сохранено. Эти имена и планы будут использоваться, пока вы снова их не измените.</div>
+        {% endif %}
+
+        {% if remote_status %}
+        <div class="notice">{{ remote_status }}</div>
+        {% endif %}
+
+
+
+
+
+        <section class="section compact-section">
+            <div class="section-header">
+                <div>
+                    <h2>Новые отчеты по образцу</h2>
+                    <p>Excel с двумя листами: менеджеры разделены по регионам, второй лист показывает всех врачей с циклом, общим количеством рецептов до выбранной даты и рецептами за период.</p>
+                </div>
+            </div>
+            <div class="report-options">
+                <form class="report-download-form" method="get" action="{{ url_for('download_manager_reports') }}">
+                    <input type="hidden" name="mode" value="date">
+                    <label>
+                        Дата
+                        <input type="date" name="date" value="{{ report.selected_date.isoformat() }}">
+                    </label>
+                    <button class="button secondary" type="submit">Скачать за дату</button>
+                </form>
+                <form class="report-download-form" method="get" action="{{ url_for('download_manager_reports') }}">
+                    <input type="hidden" name="mode" value="period">
+                    <label>
+                        С
+                        <input type="date" name="start_date" value="{{ report.selected_date.isoformat() }}">
+                    </label>
+                    <label>
+                        По
+                        <input type="date" name="end_date" value="{{ report.selected_date.isoformat() }}">
+                    </label>
+                    <button class="button secondary" type="submit">Скачать за период</button>
+                </form>
+                <a class="button secondary" href="{{ url_for('download_manager_reports', mode='all') }}">Скачать за все время</a>
+            </div>
+        </section>
+
+        <section class="kpis" aria-label="Сводка">
+            <div class="kpi"><span>Добавлено в бот</span><strong>{{ report.totals.added_to_bot|int }}</strong></div>
+            <div class="kpi"><span>Добавлено активных</span><strong>{{ report.totals.active_added|int }}</strong></div>
+            <div class="kpi"><span>Врачи с ≥10 рецептами</span><strong>{{ report.totals.ten_active_doctors|int }}</strong></div>
+            <div class="kpi"><span>Врачи, выписавшие рецепты</span><strong>{{ report.totals.prescribing_doctors_day|int }}</strong></div>
+            <div class="kpi"><span>Рецептов за день</span><strong>{{ report.totals.recipes_day|int }}</strong></div>
+            <div class="kpi"><span>Степень достоверности</span><strong>{{ "%.2f"|format(report.totals.reliability) }}</strong></div>
+        </section>
+
+        <section class="section">
+            <div class="section-header">
+                <div>
+                    <h2>Ежедневная статистика</h2>
+                    <p>Формат обновлен по последнему Excel. «Добавлено в бот» считается по логике старой статистики: врачи с одобренными рецептами до выбранной даты.</p>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table class="wide-table">
+                    <thead>
+                        <tr>
+                            <th class="number">№</th>
+                            <th>Регион</th>
+                            <th>Представитель</th>
+                            <th class="number">Добавлено в бот</th>
+                            <th class="number">План</th>
+                            <th class="number">Добавлено активных</th>
+                            <th class="number">Врачей &gt; 5 рецептов</th>
+                            <th class="number">Врачей ≥ 10 рецептов</th>
+                            <th class="number">Неактивных за день</th>
+                            <th class="number">Врачей, выписывающих рецепты в день</th>
+                            <th class="number">Рецептов за день</th>
+                            <th class="number">Степень достоверности</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in report.rows %}
+                        <tr>
+                            <td class="number">{{ row.number }}</td>
+                            <td>{{ row.region }}</td>
+                            <td>{{ row.representative }}</td>
+                            <td class="number">{{ row.added_to_bot }}</td>
+                            <td class="number">{{ row.plan }}</td>
+                            <td class="number">{{ row.active_added if row.active_added else "" }}</td>
+                            <td class="number">{{ row.doctors_over_5 }}</td>
+                            <td class="number">{{ row.doctors_over_10 }}</td>
+                            <td class="number">{{ row.inactive_day }}</td>
+                            <td class="number">{{ row.prescribing_doctors_day }}</td>
+                            <td class="number">{{ row.recipes_day }}</td>
+                            <td class="number">{{ "%.2f"|format(row.reliability) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td></td>
+                            <td>ИТОГО</td>
+                            <td></td>
+                            <td class="number">{{ report.totals.added_to_bot|int }}</td>
+                            <td class="number">{{ report.totals.plan|int }}</td>
+                            <td class="number">{{ report.totals.active_added|int }}</td>
+                            <td class="number">{{ report.totals.doctors_over_5|int }}</td>
+                            <td class="number">{{ report.totals.doctors_over_10|int }}</td>
+                            <td class="number">{{ report.totals.inactive_day|int }}</td>
+                            <td class="number">{{ report.totals.prescribing_doctors_day|int }}</td>
+                            <td class="number">{{ report.totals.recipes_day|int }}</td>
+                            <td class="number">{{ "%.2f"|format(report.totals.reliability) }}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            <p class="note">
+                Степень достоверности = рецептов за день / количество врачей, выписавших рецепты.
+                База данных: {{ report.db_path }}
+            </p>
+        </section>
+    </main>
+</body>
+</html>

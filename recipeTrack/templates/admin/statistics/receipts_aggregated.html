@@ -1,0 +1,30 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+
+  <p><a href="{{ back_url }}" class="button">← Назад к списку</a></p>
+  <table class="adminlist table table-striped table-bordered" style="margin-top: 20px;">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Врач/Фармацевт</th>
+        <th>Кол-во чеков/рецептов</th>
+        <th>Общее кол-во товаров</th>
+        <th>Общая сумма</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for stat in user_stats %}
+        <tr>
+          <td>{{ stat.user__id }}</td>
+          <td>{{ stat.user__full_name }}</td>
+          <td>{{ stat.total_receipts }}</td>
+          <td>{{ stat.total_quantity }}</td>
+          <td>{{ stat.total_amount }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4">Нет данных</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

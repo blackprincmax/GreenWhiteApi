@@ -1,0 +1,17 @@
+.env
+.venv/
+.venv*/
+venv/
+__pycache__/
+*.py[cod]
+*.log
+db.sqlite3
+*.sqlite3
+media/
+raw_export/
+.idea/
+*.zip
+*.tar
+*.tar.gz
+doctors_without_manager_live.*
+

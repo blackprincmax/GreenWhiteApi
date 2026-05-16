@@ -1,0 +1,69 @@
+{
+  "rows": {
+    "1": {
+      "display": "ТОШКЕНТ",
+      "representative": "Абдиразакова Зиёда",
+      "plan": 100
+    },
+    "2": {
+      "display": "ТОШКЕНТ ВИЛОЯТИ",
+      "representative": "Ибрагимова Дилбархон",
+      "plan": 30
+    },
+    "3": {
+      "display": "СИРДАРЁ",
+      "representative": "Турабекова Ойбуви",
+      "plan": 20
+    },
+    "4": {
+      "display": "ЖИЗЗАХ",
+      "representative": "Усмонова Дилрабо",
+      "plan": 20
+    },
+    "5": {
+      "display": "САМАРКАНД",
+      "representative": "Тагаева Бахора",
+      "plan": 100
+    },
+    "6": {
+      "display": "НАВОИЙ",
+      "representative": "Каримова Феруза",
+      "plan": 15
+    },
+    "7": {
+      "display": "БУХОРО",
+      "representative": "Каримова Феруза",
+      "plan": 20
+    },
+    "8": {
+      "display": "КАШКАДАРЁ",
+      "representative": "Бутаева Хурсанд",
+      "plan": 20
+    },
+    "9": {
+      "display": "СУРХОНДАРЁ",
+      "representative": "ВАКАНТ",
+      "plan": 15
+    },
+    "10": {
+      "display": "ХОРАЗМ",
+      "representative": "ВАКАНТ",
+      "plan": 15
+    },
+    "11": {
+      "display": "КОРАКАЛПОГИСТОН",
+      "representative": "Жумамуратова Шахсанем",
+      "plan": 20
+    },
+    "12": {
+      "display": "ФАРГОНА",
+      "representative": "Хошимова Жумагул",
+      "plan": 20
+    },
+    "13": {
+      "display": "АНДИЖОН",
+      "representative": "Нематжонова Мухлиса",
+      "plan": 30
+    }
+  }
+}

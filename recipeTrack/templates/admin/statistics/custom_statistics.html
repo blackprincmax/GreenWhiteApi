@@ -1,0 +1,199 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% load l10n %}
+{% load humanize %}
+{% block content %}
+{% localize off %}
+
+{% if is_regional_user %}
+<div style="float: right; margin-bottom: 20px;">
+    <strong>Вы вошли как:</strong> {{ request.web_user.name }} ({{ request.web_user.regionuser.region.name_ru }})
+    <a href="{% url 'region_logout' %}" style="margin-left: 15px; color: #ba2121; font-weight: bold; text-decoration: none;">Выйти</a>
+</div>
+{% endif %}
+
+<form method="get" style="margin-bottom: 20px;">
+    <label>Поиск по ФИО: <input type="text" name="search_query" value="{{ search_query }}" placeholder="ФИО"></label>
+    <label style="margin-left: 20px;">Дата от: <input type="date" name="start_date" value="{{ start_date }}"></label>
+    <label style="margin-left: 20px;">Дата до: <input type="date" name="end_date" value="{{ end_date }}"></label>
+    {% if not is_regional_user %}
+    <label style="margin-left: 20px;">
+        Регион:
+        <select name="region">
+            <option value="">Все</option>
+            {% for reg in regions %}
+            <option value="{{ reg.id }}" {% if reg.id|stringformat:"s" == region %}selected{% endif %}>
+                {{ reg.name_ru }}
+            </option>
+            {% endfor %}
+        </select>
+    </label>
+    {% endif %}
+    <label style="margin-left: 20px;">
+        Чеков отправлено:
+        <select name="receipt_count">
+            <option value="">Все</option>
+            <option value="gt5" {% if receipt_count_filter == 'gt5' %}selected{% endif %}>От 5</option>
+            <option value="gt10" {% if receipt_count_filter == 'gt10' %}selected{% endif %}>Больше 10</option>
+            <option value="gt100" {% if receipt_count_filter == 'gt100' %}selected{% endif %}>Больше 100</option>
+            <option value="gt500" {% if receipt_count_filter == 'gt500' %}selected{% endif %}>Больше 500</option>
+            <option value="lt10" {% if receipt_count_filter == 'lt10' %}selected{% endif %}>Меньше 10</option>
+        </select>
+    </label>
+    <button type="submit" class="default">Фильтровать</button>
+    <a href="{% url 'export_statistics' %}?start_date={{ start_date }}&end_date={{ end_date }}&region={{ region }}&receipt_count={{ receipt_count_filter }}&search_query={{ search_query }}"
+        class="button" style="margin-left: 10px; background-color: #28a745; color: white;">Выгрузить в Excel</a>
+    {% if start_date or end_date or region or manager or receipt_count_filter or search_query %}
+    <a href="{% url 'user_statistics' %}" class="button" style="margin-left: 10px;">Сбросить фильтр</a>
+    {% endif %}
+</form>
+
+<table class="adminlist table table-striped table-bordered">
+    <thead>
+        <tr>
+            <th>№</th>
+            <th>Город</th>
+            <th>Имя доктора</th>
+            <th>Название организации</th>
+            <th>Номер телефона</th>
+            <th>Цель (рецепты/дни)</th>
+            <th>Отправлено (цикл)</th>
+            <th>Осталось (рецептов)</th>
+            <th>Осталось (дней)</th>
+            <th>Итого</th>
+            <th>Посл. активность</th>
+            <th>Завершено целей</th>
+            <th>Дата последнего завершения</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for user in page_obj %}
+        <tr>
+            <td>{{ forloop.counter0|add:page_obj.start_index }}</td>
+            <td>{{ user.organization__region__name_ru }}</td>
+            <td>
+                <a href="{% url 'admin:app_receipt_changelist' %}?user__id={{ user.user__id }}{% if start_date %}&created_at__date__gte={{ start_date }}{% endif %}{% if end_date %}&created_at__date__lte={{ end_date }}{% endif %}"
+                    target="_blank">
+                    {{ user.full_name }}
+                </a>
+            </td>
+            <td>{{ user.organization__name }}</td>
+            <td>{{ user.phone }}</td>
+            <td>{{ user.recipe_limit }}/{{ user.day_limit }}</td>
+            <td>{{ user.sent_in_cycle }}</td>
+            <td>{{ user.remaining_in_cycle|default_if_none:"-" }}</td>
+            <td>{{ user.days_remaining|default_if_none:"-" }}</td>
+            <td>{{ user.total_in_range }}</td>
+            <td>{{ user.last_activity|date:"Y-m-d H:i"|default:"-" }}</td>
+            <td>{{ user.completed_goals_count }}</td>
+            <td>{{ user.last_goal_completion_date|date:"Y-m-d H:i"|default:"-" }}</td>
+            <td>
+                <a href="{% url 'delete_user' user.user__id %}" class="button"
+                    style="background-color: #ba2121; color: white;"
+                    onclick="return confirm('Вы уверены, что хотите удалить пользователя {{ user.full_name }}?');">
+                    Удалить
+                </a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="14">Нет данных</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="3"><strong>Итого пользователей</strong></td>
+            <td><strong>{{ total_users_count }}</strong></td>
+            <td colspan="9"></td>
+        </tr>
+        <tr>
+            <td colspan="3"><strong>Итого чеков/рецептов</strong></td>
+            <td><strong>{{ total_receipts_count }}</strong></td>
+            <td colspan="9"></td>
+        </tr>
+    </tfoot>
+</table>
+
+<style>
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 30px 0;
+        gap: 5px;
+        font-family: sans-serif;
+    }
+
+    .pagination-link {
+        padding: 6px 12px;
+        border: 1px solid #ccc;
+        text-decoration: none;
+        color: #447e9b;
+        border-radius: 4px;
+        background: white;
+        transition: background-color 0.2s;
+    }
+
+    .pagination-link:hover {
+        background-color: #f0f0f0;
+    }
+
+    .pagination-current {
+        padding: 6px 12px;
+        border: 1px solid #79aec8;
+        background-color: #79aec8;
+        color: white;
+        border-radius: 4px;
+        font-weight: bold;
+    }
+
+    .pagination-ellipsis {
+        padding: 6px 8px;
+        color: #666;
+    }
+</style>
+
+<div class="pagination">
+    {% if page_obj.has_previous %}
+    <a class="pagination-link"
+        href="?page=1{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}{% if region %}&region={{ region }}{% endif %}{% if receipt_count_filter %}&receipt_count={{ receipt_count_filter }}{% endif %}{% if search_query %}&search_query={{ search_query }}{% endif %}">&laquo;
+        первая</a>
+    <a class="pagination-link"
+        href="?page={{ page_obj.previous_page_number }}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}{% if region %}&region={{ region }}{% endif %}{% if receipt_count_filter %}&receipt_count={{ receipt_count_filter }}{% endif %}{% if search_query %}&search_query={{ search_query }}{% endif %}">предыдущая</a>
+    {% endif %}
+
+    {% for i in page_obj.paginator.page_range %}
+    {% if page_obj.number == i %}
+    <span class="pagination-current">{{ i }}</span>
+    {% elif i > page_obj.number|add:'-3' and i < page_obj.number|add:'3' %} <a class="pagination-link"
+        href="?page={{ i }}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}{% if region %}&region={{ region }}{% endif %}{% if receipt_count_filter %}&receipt_count={{ receipt_count_filter }}{% endif %}{% if search_query %}&search_query={{ search_query }}{% endif %}">
+        {{ i }}</a>
+        {% elif i == 1 or i == page_obj.paginator.num_pages %}
+        {# Skip if it's already handled by first/last buttons or near buttons, but showing here if not #}
+        {% if i == 1 and page_obj.number > 3 %}
+        <a class="pagination-link"
+            href="?page={{ i }}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}{% if region %}&region={{ region }}{% endif %}{% if receipt_count_filter %}&receipt_count={{ receipt_count_filter }}{% endif %}{% if search_query %}&search_query={{ search_query }}{% endif %}">{{
+            i }}</a>
+        {% if page_obj.number > 4 %}<span class="pagination-ellipsis">...</span>{% endif %}
+        {% elif i == page_obj.paginator.num_pages and page_obj.number < page_obj.paginator.num_pages|add:'-2' %} {% if
+            page_obj.number < page_obj.paginator.num_pages|add:'-3' %}<span class="pagination-ellipsis">...</span>{%
+            endif %}
+            <a class="pagination-link"
+                href="?page={{ i }}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}{% if region %}&region={{ region }}{% endif %}{% if receipt_count_filter %}&receipt_count={{ receipt_count_filter }}{% endif %}{% if search_query %}&search_query={{ search_query }}{% endif %}">{{
+                i }}</a>
+            {% endif %}
+            {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+            <a class="pagination-link"
+                href="?page={{ page_obj.next_page_number }}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}{% if region %}&region={{ region }}{% endif %}{% if receipt_count_filter %}&receipt_count={{ receipt_count_filter }}{% endif %}{% if search_query %}&search_query={{ search_query }}{% endif %}">следующая</a>
+            <a class="pagination-link"
+                href="?page={{ page_obj.paginator.num_pages }}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}{% if region %}&region={{ region }}{% endif %}{% if receipt_count_filter %}&receipt_count={{ receipt_count_filter }}{% endif %}{% if search_query %}&search_query={{ search_query }}{% endif %}">последняя
+                &raquo;</a>
+            {% endif %}
+</div>
+{% endlocalize %}
+{% endblock %}

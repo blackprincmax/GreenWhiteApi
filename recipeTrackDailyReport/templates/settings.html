@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Настройки отчета</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <main class="page">
+        <header class="topbar">
+            <div>
+                <h1>Настройки имен и плана</h1>
+                <p class="subtitle">Сохраненные значения: {{ settings_path }}</p>
+            </div>
+            <div class="toolbar">
+                <a class="button secondary" href="{{ url_for('report', date=selected_date.isoformat()) }}">Назад к отчету</a>
+            </div>
+        </header>
+
+        {% if error %}
+        <div class="notice error">{{ error }}</div>
+        {% endif %}
+
+        <section class="section">
+            <div class="section-header">
+                <div>
+                    <h2>Редактируемые поля</h2>
+                    <p>Алиасы регионов для поиска в базе здесь не меняются, поэтому генерация данных остается стабильной.</p>
+                </div>
+            </div>
+            <form method="post" action="{{ url_for('edit_settings') }}" onsubmit="return confirm('Сохранить эти имена и планы навсегда, пока вы снова их не измените?');">
+                <input type="hidden" name="date" value="{{ selected_date.isoformat() }}">
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th class="number">№</th>
+                                <th>Регион</th>
+                                <th>Медицинский представитель</th>
+                                <th class="number">План</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in rows %}
+                            <tr>
+                                <td class="number">{{ row.number }}</td>
+                                <td>
+                                    <input class="table-input" type="text" name="display_{{ row.number }}" value="{{ row.display }}" required>
+                                </td>
+                                <td>
+                                    <input class="table-input" type="text" name="representative_{{ row.number }}" value="{{ row.representative }}">
+                                </td>
+                                <td class="number">
+                                    <input class="table-input number-input" type="number" min="0" step="1" name="plan_{{ row.number }}" value="{{ row.plan }}" required>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="form-actions">
+                    <button class="button" type="submit">Сохранить</button>
+                    <a class="button secondary" href="{{ url_for('report', date=selected_date.isoformat()) }}">Отмена</a>
+                </div>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

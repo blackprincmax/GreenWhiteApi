@@ -1,0 +1,17 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.log
+.env
+outputs/
+responses/
+*.zip
+*.tar
+*.tar.gz
+visits_*.json
+visits_*.xlsx
+visit_defaults.json
+visit_default_profiles.json
+server*.log
+

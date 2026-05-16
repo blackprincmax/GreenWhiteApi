@@ -1,0 +1,23 @@
+{% extends "admin/change_list.html" %}
+
+{% block content %}
+    {% if additional_button %}
+        <div style="margin-bottom: 20px;">
+            {{ additional_button|safe }}
+        </div>
+    {% endif %}
+    {{ block.super }}
+{% endblock %}
+{% block result_list %}
+    {{ block.super }}
+
+    {% if cl.result_count %}
+        <table style="width: 100%;">
+            <tr>
+                <td>Итого:</td>
+                <td>Общее количество: {{ total_quantity }}</td>
+                <td>Общая сумма: {{ total_amount }}</td>
+            </tr>
+        </table>
+    {% endif %}
+{% endblock %}

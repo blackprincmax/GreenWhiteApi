@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ошибка отчета</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <main class="page">
+        <section class="section">
+            <div class="section-header">
+                <div>
+                    <h1>Не удалось сформировать отчет</h1>
+                    <p>{{ error }}</p>
+                </div>
+            </div>
+            <div class="form-actions">
+                <a class="button secondary" href="{{ url_for('report') }}">Вернуться к отчету</a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
